@@ -1,0 +1,15 @@
+{
+  "title": "L'Odyssée",
+  "subtitle": "Box office mondial",
+  "page_title": "L'Odyssée — Box Office",
+  "emoji": "🏺",
+  "ornament": "meander",
+  "accent": "#2a78d6",
+  "mojo_title": "tt33764258",
+  "mojo_release": "rl170295297",
+  "release_date": "2026-07-17",
+  "thresholds": [
+    { "value": 400000000, "label": "Alice" },
+    { "value": 500000000, "label": "Bob" }
+  ]
+}

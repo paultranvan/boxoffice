@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Box Office</title>
+<link rel="icon" id="favicon" href="data:,">
+<style>
+  :root {
+    color-scheme: light;
+    --page:           #f6f4ee;
+    --surface-1:      #fcfcfb;
+    --text-primary:   #0b0b0b;
+    --text-secondary: #52514e;
+    --text-muted:     #898781;
+    --grid:           #e1e0d9;
+    --baseline:       #c3c2b7;
+    --border:         rgba(11, 11, 11, 0.10);
+    --series-1:       #0b0b0b;
+    --zone-1:         #2a78d6;
+    --zone-2:         #b06d00;
+    --zone-3:         #2f8f46;
+    --zone-4:         #8a4fc7;
+    --success:        #006300;
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif;
+    --sans: system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:where(:not([data-theme="light"])) {
+      color-scheme: dark;
+      --page:           #0c0f14;
+      --surface-1:      #14181f;
+      --text-primary:   #f4f2ea;
+      --text-secondary: #c3c2b7;
+      --text-muted:     #898781;
+      --grid:           #232830;
+      --baseline:       #363c46;
+      --border:         rgba(255, 255, 255, 0.10);
+      --series-1:       #f4f2ea;
+      --zone-1:         #5a9cf0;
+      --zone-2:         #e0a030;
+      --zone-3:         #4fbf6a;
+      --zone-4:         #b07ff0;
+      --success:        #0ca30c;
+    }
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --page:           #0c0f14;
+    --surface-1:      #14181f;
+    --text-primary:   #f4f2ea;
+    --text-secondary: #c3c2b7;
+    --text-muted:     #898781;
+    --grid:           #232830;
+    --baseline:       #363c46;
+    --border:         rgba(255, 255, 255, 0.10);
+    --series-1:       #f4f2ea;
+    --zone-1:         #5a9cf0;
+    --zone-2:         #e0a030;
+    --zone-3:         #4fbf6a;
+    --zone-4:         #b07ff0;
+    --success:        #0ca30c;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--page);
+    color: var(--text-primary);
+    font-family: var(--sans);
+    line-height: 1.5;
+  }
+
+  .wrap {
+    max-width: 880px;
+    margin: 0 auto;
+    padding: 48px 20px 64px;
+  }
+
+  header { text-align: center; margin-bottom: 40px; }
+  h1 {
+    font-family: var(--serif);
+    font-weight: 500;
+    font-size: clamp(2.6rem, 7vw, 4rem);
+    letter-spacing: 0.01em;
+    margin: 0;
+  }
+  .subtitle {
+    color: var(--text-secondary);
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 1.05rem;
+    margin: 6px 0 22px;
+  }
+  .dunes { display: block; width: 180px; height: 14px; margin: 0 auto; color: var(--baseline); }
+  .meander {
+    height: 10px;
+    width: 180px;
+    margin: 0 auto;
+    background:
+      repeating-linear-gradient(90deg,
+        var(--baseline) 0 2px, transparent 2px 8px,
+        var(--baseline) 8px 10px, transparent 10px 12px) center / 100% 2px no-repeat,
+      repeating-linear-gradient(90deg,
+        transparent 0 4px, var(--baseline) 4px 6px, transparent 6px 12px) center top / 100% 2px no-repeat,
+      repeating-linear-gradient(90deg,
+        transparent 0 4px, var(--baseline) 4px 6px, transparent 6px 12px) center bottom / 100% 2px no-repeat;
+    opacity: 0.9;
+  }
+  [hidden] { display: none !important; }
+
+  .hero { text-align: center; margin-bottom: 40px; }
+  .hero-value {
+    font-size: clamp(3rem, 9vw, 4.6rem);
+    font-weight: 600;
+    line-height: 1.1;
+    margin: 4px 0 2px;
+  }
+  .hero-detail { color: var(--text-muted); font-size: 0.9rem; }
+
+  .chart-card {
+    background: var(--surface-1);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px 16px 10px;
+    margin-bottom: 20px;
+  }
+  .chart-title {
+    font-size: 1rem;
+    font-weight: 600;
+    margin: 0 4px 12px;
+  }
+  #chart { display: block; width: 100%; height: auto; outline: none; }
+  #chart:focus-visible { box-shadow: 0 0 0 2px var(--series-1); border-radius: 6px; }
+
+  .tooltip {
+    position: fixed;
+    pointer-events: none;
+    background: var(--surface-1);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18);
+    padding: 8px 12px;
+    font-size: 0.85rem;
+    display: none;
+    z-index: 10;
+    min-width: 150px;
+  }
+  .tooltip .tt-value { font-size: 1.05rem; font-weight: 600; }
+  .tooltip .tt-date { color: var(--text-secondary); }
+  .tooltip .tt-kind { color: var(--text-muted); font-size: 0.78rem; }
+  .tooltip .tt-key {
+    display: inline-block;
+    width: 14px; height: 0;
+    border-top: 2px solid var(--series-1);
+    vertical-align: middle;
+    margin-right: 6px;
+  }
+
+  details {
+    margin-bottom: 24px;
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+  }
+  details summary { cursor: pointer; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 10px;
+    background: var(--surface-1);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+  }
+  th, td {
+    text-align: left;
+    padding: 6px 12px;
+    border-bottom: 1px solid var(--grid);
+    font-variant-numeric: tabular-nums;
+  }
+  td:last-child, th:last-child { text-align: right; }
+  tr:last-child td { border-bottom: none; }
+
+  footer {
+    color: var(--text-muted);
+    font-size: 0.82rem;
+    text-align: center;
+  }
+  footer a { color: var(--text-secondary); }
+
+  text { font-family: var(--sans); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1 id="title"></h1>
+    <p class="subtitle" id="subtitle"></p>
+    <div class="meander" id="ornament-meander" hidden aria-hidden="true"></div>
+    <svg class="dunes" id="ornament-dunes" hidden viewBox="0 0 180 14" aria-hidden="true"><path d="M0 12 Q22 2 45 9 T90 8 T135 9 T180 6" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M0 13 Q30 7 60 12 T120 11 T180 12" fill="none" stroke="currentColor" stroke-width="1" opacity="0.6"/></svg>
+  </header>
+
+  <section class="hero">
+    <div class="hero-value" id="hero-value">—</div>
+    <div class="hero-detail" id="hero-detail"></div>
+  </section>
+
+  <section class="chart-card">
+    <h2 class="chart-title">Revenus mondiaux cumulés depuis la sortie</h2>
+    <div class="chart-scroll">
+      <svg id="chart" role="img" tabindex="0"
+           aria-label="Courbe des revenus mondiaux cumulés"></svg>
+    </div>
+  </section>
+
+  <div class="tooltip" id="tooltip" role="status"></div>
+
+  <details id="details">
+    <summary>Données jour par jour</summary>
+    <table id="data-table">
+      <thead><tr><th>Date</th><th>Type</th><th>Cumul mondial</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </details>
+
+  <footer id="footer"></footer>
+</div>
+
+<script>
+  // Always fetch fresh data: Apache sends no cache headers, so browsers keep an old data.js.
+  document.write('<script src="data.js?t=' + Date.now() + '"><\/script>');
+</script>
+<script>
+(function () {
+  if (!window.DATA) {
+    document.getElementById('hero-value').textContent = 'Pas de données';
+    document.getElementById('hero-detail').textContent = 'Lance « python3 update.py » pour générer data.js.';
+    return;
+  }
+  var D = window.DATA;
+
+  var CFG = D.config || {};
+  var pending = D.status === 'pending';
+  // Bet thresholds, lowest first; zones: one name per band, from the bottom up.
+  var THRESHOLDS = (CFG.thresholds || []).slice().sort(function (a, b) { return a.value - b.value; });
+  var ZONES = CFG.zones && CFG.zones.length === THRESHOLDS.length + 1 ? CFG.zones : null;
+
+  var fmtInt = new Intl.NumberFormat('fr-FR');
+  var fmtDate = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long' });
+  var fmtDateShort = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short' });
+
+  function parseDate(s) { return new Date(s + 'T00:00:00'); }
+  function fmtM(v, decimals) {
+    var d = decimals === undefined ? 0 : decimals;
+    return (v / 1e6).toLocaleString('fr-FR', { minimumFractionDigits: d, maximumFractionDigits: d }) + ' M$';
+  }
+
+  // ---- Displayed series ----
+  // Real snapshots win; the estimate (domestic ratio) only fills the dates
+  // without one.
+  var byDate = {};
+  D.estimated_worldwide.forEach(function (p) {
+    byDate[p.date] = { date: p.date, value: p.value, real: false };
+  });
+  D.snapshots.forEach(function (s) {
+    byDate[s.date] = { date: s.date, value: s.worldwide, real: true };
+  });
+  if (!byDate[D.release_date]) byDate[D.release_date] = { date: D.release_date, value: 0, real: false };
+  var series = Object.keys(byDate).sort().map(function (k) { return byDate[k]; });
+
+  // ---- Film branding ----
+  document.title = CFG.page_title || CFG.title || 'Box Office';
+  document.getElementById('title').textContent = CFG.title || '';
+  document.getElementById('subtitle').textContent = CFG.subtitle || 'Box office mondial';
+  if (CFG.emoji) {
+    document.getElementById('favicon').href = 'data:image/svg+xml,' + encodeURIComponent(
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y=".9em" font-size="90">' + CFG.emoji + '</text></svg>');
+  }
+  if (CFG.accent) document.documentElement.style.setProperty('--series-1', CFG.accent);
+  var orn = document.getElementById('ornament-' + CFG.ornament);
+  if (orn) orn.removeAttribute('hidden');
+  document.getElementById('chart').setAttribute('aria-label',
+    'Courbe des revenus mondiaux cumulés de ' + (CFG.title || 'ce film') +
+    (THRESHOLDS.length ? ', avec les paliers ' + THRESHOLDS.map(function (t) {
+      return fmtM(t.value) + (t.label ? ' (' + t.label + ')' : '');
+    }).join(', ') : '') +
+    (ZONES ? ' ; de bas en haut, les zones de ' + ZONES.join(', ') : ''));
+
+  // ---- Hero ----
+  if (pending) {
+    document.getElementById('hero-value').textContent = 'Sortie le ' + fmtDate.format(parseDate(D.release_date));
+    document.getElementById('hero-detail').textContent =
+      'Box Office Mojo ne publie pas encore de chiffres.';
+    document.getElementById('details').hidden = true;
+  } else {
+    document.getElementById('hero-value').textContent = fmtM(D.worldwide);
+    document.getElementById('hero-detail').textContent =
+      fmtInt.format(D.worldwide) + ' $ · sorti le ' + fmtDate.format(parseDate(D.release_date)) + ' ' + D.release_date.slice(0, 4);
+  }
+
+  // ---- SVG chart ----
+  var svg = document.getElementById('chart');
+  var NS = 'http://www.w3.org/2000/svg';
+  var W, H;
+  var M = { top: 30, right: 20, bottom: 40, left: 34 };
+
+  var x0 = parseDate(D.release_date).getTime();
+  var x1 = parseDate(series[series.length - 1].date).getTime();
+  if (x1 - x0 < 6 * 864e5) x1 = x0 + 6 * 864e5;
+  var topThreshold = THRESHOLDS.length ? THRESHOLDS[THRESHOLDS.length - 1].value : 0;
+  var yMax = CFG.y_max || Math.max(Math.ceil(topThreshold * 1.15 / 100e6) * 100e6, D.worldwide * 1.08, 100e6);
+  var yStep = yMax > 1500e6 ? 200e6 : 100e6;
+
+  function X(t) { return M.left + (t - x0) / (x1 - x0) * (W - M.left - M.right); }
+  function Y(v) { return H - M.bottom - v / yMax * (H - M.top - M.bottom); }
+
+  function el(name, attrs, parent) {
+    var e = document.createElementNS(NS, name);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    (parent || svg).appendChild(e);
+    return e;
+  }
+  function css(v) { return getComputedStyle(document.documentElement).getPropertyValue(v).trim(); }
+
+  function render() {
+    W = Math.max(300, svg.parentNode.clientWidth || 880);
+    H = Math.round(Math.min(460, Math.max(300, W * 0.52)));
+    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    var C = {
+      grid: css('--grid'), baseline: css('--baseline'), muted: css('--text-muted'),
+      secondary: css('--text-secondary'), primary: css('--text-primary'),
+      series: css('--series-1'), surface: css('--surface-1'), success: css('--success')
+    };
+    function zoneColor(i) { return css('--zone-' + (i % 4 + 1)); }
+    var halo = { stroke: C.surface, 'stroke-width': 4, 'paint-order': 'stroke', 'stroke-linejoin': 'round' };
+    function withHalo(attrs) { for (var k in halo) attrs[k] = halo[k]; return attrs; }
+
+    // One band per side of the bet
+    if (ZONES) {
+      var bounds = [0].concat(THRESHOLDS.map(function (t) { return t.value; }), [yMax]);
+      ZONES.forEach(function (name, i) {
+        var yTop = Y(bounds[i + 1]), yBottom = Y(bounds[i]);
+        el('rect', { x: M.left, y: yTop, width: W - M.left - M.right, height: yBottom - yTop,
+          fill: zoneColor(i), opacity: 0.08 });
+      });
+    }
+
+    // Horizontal gridlines, skipping those that fall on a threshold
+    var values = THRESHOLDS.map(function (t) { return t.value; });
+    for (var v = 0; v <= yMax; v += yStep) {
+      if (values.indexOf(v) !== -1) continue;
+      el('line', {
+        x1: M.left, x2: W - M.right, y1: Y(v), y2: Y(v),
+        stroke: v === 0 ? C.baseline : C.grid, 'stroke-width': 1,
+        'shape-rendering': 'crispEdges'
+      });
+      if (v > 0) {
+        var tick = el('text', {
+          x: M.left - 6, y: Y(v) + 4, 'text-anchor': 'end',
+          'font-size': 12, fill: C.muted, 'font-variant-numeric': 'tabular-nums'
+        });
+        tick.textContent = (v / 1e6);
+      }
+    }
+    var unit = el('text', { x: M.left - 6, y: M.top - 12, 'text-anchor': 'end', 'font-size': 12, fill: C.muted });
+    unit.textContent = 'M$';
+
+    // Bet thresholds
+    THRESHOLDS.forEach(function (t) {
+      var y = Y(t.value);
+      var crossed = D.worldwide >= t.value;
+      el('line', {
+        x1: M.left, x2: W - M.right, y1: y, y2: y,
+        stroke: C.secondary, 'stroke-width': 1.5, 'stroke-dasharray': '6 4'
+      });
+      var lbl = el('text', {
+        x: W - M.right - 4, y: y - 6, 'text-anchor': 'end', 'font-size': 12.5,
+        fill: crossed ? C.success : C.secondary, 'font-weight': 600
+      });
+      lbl.textContent = (crossed ? '✓ ' : '') + (t.label ? t.label + ' · ' : '') + (t.value / 1e6) + ' M$';
+    });
+
+    // Name of each side: below the first threshold for the bottom band, above its threshold for the others
+    var zoneLabels = (ZONES || []).map(function (name, i) {
+      var y = i === 0 ? Y(THRESHOLDS[0].value) + 22 : Y(THRESHOLDS[i - 1].value) - 10;
+      var t = el('text', withHalo({ x: M.left + 10, y: y, 'font-size': 15, 'font-weight': 700, fill: zoneColor(i) }));
+      t.textContent = (i === 0 ? '▼ ' : '▲ ') + name;
+      return t;
+    });
+
+    // Area + line
+    var pts = series.map(function (p) {
+      return { x: X(parseDate(p.date).getTime()), y: Y(p.value), p: p };
+    });
+    var line = pts.map(function (pt, i) { return (i ? 'L' : 'M') + pt.x + ' ' + pt.y; }).join(' ');
+    if (!ZONES) {
+      el('path', {
+        d: line + ' L' + pts[pts.length - 1].x + ' ' + Y(0) + ' L' + pts[0].x + ' ' + Y(0) + ' Z',
+        fill: C.series, opacity: 0.08
+      });
+    }
+    el('path', {
+      d: line, fill: 'none', stroke: C.series, 'stroke-width': 2,
+      'stroke-linejoin': 'round', 'stroke-linecap': 'round'
+    });
+
+    // Last point + direct label
+    var last = pts[pts.length - 1];
+    el('circle', { cx: last.x, cy: last.y, r: 6, fill: C.surface });
+    el('circle', { cx: last.x, cy: last.y, r: 4, fill: C.series });
+    var endLbl = el('text', {
+      x: last.x + 6, y: last.y - 12, 'text-anchor': 'end',
+      'font-size': 13, 'font-weight': 600, fill: C.primary
+    });
+    endLbl.textContent = pending ? '' : fmtM(last.p.value);
+
+    // X axis: as many dates as the width allows, never colliding with the last one
+    var maxTicks = Math.max(3, Math.floor((W - M.left - M.right) / 90));
+    var step = Math.max(1, Math.ceil((pts.length - 1) / (maxTicks - 1)));
+    pts.forEach(function (pt, i) {
+      var isLast = i === pts.length - 1;
+      if (!isLast && i % step !== 0) return;
+      if (!isLast && pts[pts.length - 1].x - pt.x < 60) return;
+      var t = el('text', {
+        x: pt.x, y: H - M.bottom + 20, 'text-anchor': 'middle',
+        'font-size': 12, fill: C.muted
+      });
+      t.textContent = fmtDateShort.format(parseDate(pt.p.date));
+    });
+
+    // Names are drawn above the curve
+    zoneLabels.forEach(function (t) { svg.appendChild(t); });
+
+    // Crosshair + capture area
+    var cross = el('line', {
+      x1: 0, x2: 0, y1: M.top, y2: H - M.bottom,
+      stroke: C.baseline, 'stroke-width': 1, visibility: 'hidden'
+    });
+    var hover = el('circle', { r: 7, fill: 'none', stroke: C.series, 'stroke-width': 2, visibility: 'hidden' });
+    var capture = el('rect', {
+      x: M.left, y: M.top, width: W - M.left - M.right, height: H - M.top - M.bottom,
+      fill: 'transparent'
+    });
+
+    var tooltip = document.getElementById('tooltip');
+    function showIdx(i, clientX, clientY) {
+      var pt = pts[i];
+      cross.setAttribute('x1', pt.x); cross.setAttribute('x2', pt.x);
+      cross.setAttribute('visibility', 'visible');
+      hover.setAttribute('cx', pt.x); hover.setAttribute('cy', pt.y);
+      hover.setAttribute('visibility', 'visible');
+
+      while (tooltip.firstChild) tooltip.removeChild(tooltip.firstChild);
+      var dd = document.createElement('div');
+      dd.className = 'tt-date';
+      dd.textContent = fmtDate.format(parseDate(pt.p.date));
+      var dv = document.createElement('div');
+      dv.className = 'tt-value';
+      var key = document.createElement('span'); key.className = 'tt-key';
+      dv.appendChild(key);
+      dv.appendChild(document.createTextNode(fmtInt.format(pt.p.value) + ' $'));
+      var dk = document.createElement('div');
+      dk.className = 'tt-kind';
+      dk.textContent = pt.p.real ? 'relevé réel' : 'estimé (ratio domestique)';
+      tooltip.appendChild(dd); tooltip.appendChild(dv); tooltip.appendChild(dk);
+      tooltip.style.display = 'block';
+
+      var r = svg.getBoundingClientRect();
+      var px = clientX !== undefined ? clientX : r.left + pt.x / W * r.width;
+      var py = clientY !== undefined ? clientY : r.top + pt.y / H * r.height;
+      var tw = tooltip.offsetWidth;
+      var left = px + 16 + tw > window.innerWidth ? px - tw - 16 : px + 16;
+      tooltip.style.left = left + 'px';
+      tooltip.style.top = Math.max(8, py - 40) + 'px';
+    }
+    function hide() {
+      cross.setAttribute('visibility', 'hidden');
+      hover.setAttribute('visibility', 'hidden');
+      tooltip.style.display = 'none';
+      focusIdx = -1;
+    }
+    function nearest(clientX) {
+      var r = svg.getBoundingClientRect();
+      var mx = (clientX - r.left) / r.width * W;
+      var best = 0, bd = Infinity;
+      pts.forEach(function (pt, i) {
+        var d = Math.abs(pt.x - mx);
+        if (d < bd) { bd = d; best = i; }
+      });
+      return best;
+    }
+    capture.addEventListener('pointermove', function (e) {
+      showIdx(nearest(e.clientX), e.clientX, e.clientY);
+    });
+    capture.addEventListener('pointerleave', hide);
+
+    var focusIdx = -1;
+    svg.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+        e.preventDefault();
+        if (focusIdx === -1) focusIdx = pts.length - 1;
+        else focusIdx = Math.max(0, Math.min(pts.length - 1, focusIdx + (e.key === 'ArrowRight' ? 1 : -1)));
+        showIdx(focusIdx);
+      } else if (e.key === 'Escape') hide();
+    });
+    svg.addEventListener('blur', hide);
+  }
+
+  render();
+  if (window.matchMedia) {
+    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', render);
+  }
+  var resizeTimer;
+  window.addEventListener('resize', function () {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(render, 120);
+  });
+
+  // ---- Table ----
+  var tbody = document.querySelector('#data-table tbody');
+  series.forEach(function (p) {
+    var tr = document.createElement('tr');
+    [fmtDate.format(parseDate(p.date)),
+     p.real ? 'relevé réel' : 'estimé',
+     fmtInt.format(p.value) + ' $'].forEach(function (txt) {
+      var td = document.createElement('td');
+      td.textContent = txt;
+      tr.appendChild(td);
+    });
+    tbody.appendChild(tr);
+  });
+
+  // ---- Footer ----
+  var footer = document.getElementById('footer');
+  var upd = new Date(D.updated);
+  footer.appendChild(document.createTextNode('Source : '));
+  var a = document.createElement('a');
+  a.href = D.source;
+  a.textContent = 'Box Office Mojo';
+  a.rel = 'noopener';
+  footer.appendChild(a);
+  footer.appendChild(document.createTextNode(
+    ' · mis à jour le ' + fmtDate.format(upd) + ' à ' +
+    upd.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) +
+    ' · rafraîchi chaque matin'
+  ));
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+{
+  "title": "Dune",
+  "subtitle": "Troisième partie · box office mondial",
+  "page_title": "Dune : Troisième partie — Box Office",
+  "emoji": "🏜️",
+  "ornament": "dunes",
+  "mojo_title": "tt31378509",
+  "release_date": "2026-12-16",
+  "thresholds": [{ "value": 850000000, "label": "Seuil" }],
+  "zones": ["Alice", "Bob"]
+}

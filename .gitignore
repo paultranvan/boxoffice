@@ -1,0 +1,6 @@
+data.json
+data.js
+config.json
+*.tmp
+__pycache__/
+private/
